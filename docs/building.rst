@@ -881,7 +881,6 @@ From a UCRT64 shell:
         mingw-w64-ucrt-x86_64-ninja
 
     export ABC_USE_NO_PTHREADS=1
-    export ABC_USE_STDINT_H=1
 
     cmake -B build -G Ninja \
         -DENABLE_AUTO_DOWNLOAD=ON \
@@ -890,10 +889,6 @@ From a UCRT64 shell:
         .
     cmake --build build --parallel "$(nproc)"
 
-``ABC_USE_STDINT_H`` is the one that is easy to miss. ABC's architecture
-probe reads eight-byte pointers as 64-bit Linux and picks an integer type
-that is 32 bits wide under LLP64, and the pointer casts in its headers
-then do not compile; the variable routes them onto ``stdint.h`` instead.
 ``ABC_USE_NO_PTHREADS`` is as above.
 
 CaDiCaL and Kissat need nothing extra here: each is built through its

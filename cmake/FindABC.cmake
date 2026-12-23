@@ -100,17 +100,22 @@ if(NOT ABC_FOUND_SYSTEM)
     # bump the upstream base with it. To work on either, clone the fork and
     # point -DABC_DIR at a build of the clone. See docs/code-guide.rst.
     #
-    # The pinned commit adds four fixes to that set. Cnf_CutDeriveTruth keeps
-    # its truth-table scratch per call rather than in a static array, so
-    # managers deriving CNF on separate threads do not race. Mf_Obj_t's Delay
-    # and nMapRefs are whole words rather than 16-bit fields: a large blast
-    # overflows nMapRefs, which is a fanout count, and the mapper then writes
-    # a clause over a variable it never allocated. Mf_ManGenerateCnf no longer
-    # builds the mapped network it was about to free, the CNF coming from the
-    # cuts rather than from that network. And Cnf_DeriveFast remembers each
-    # distinct cut function's ISOP cover instead of recomputing it per cone,
-    # in a table bounded at 1024 entries -- nothing bounds how many distinct
-    # cut functions a circuit presents, and an unbounded table is O(AIG).
+    # The pinned commit adds six fixes to that set:
+    # - arch_flags.c prints -DNT64/-DNT under _WIN32 instead of guessing 64-bit
+    #   Linux from the pointer size.
+    # - The Makefile names -lshlwapi for sclLiberty.c's PathMatchSpec on Windows
+    #   because the MSVC's pragma comment is silent for GCC/Clang.
+    # - Cnf_CutDeriveTruth keeps its truth-table scratch per call rather than in
+    #   a static array, so managers deriving CNF on separate threads do not race.
+    # - Mf_Obj_t's Delay and nMapRefs are whole words rather than 16-bit fields:
+    #   a large blast overflows nMapRefs, which is a fanout count, and the
+    #   mapper then writes a clause over a variable it never allocated.
+    # - Mf_ManGenerateCnf no longer builds the mapped network it was about to
+    #   free, the CNF coming from the cuts rather than from that network.
+    # - Cnf_DeriveFast remembers each distinct cut function's ISOP cover instead
+    #   of recomputing it per cone, in a table bounded at 1024 entries
+    #   -- nothing bounds how many distinct cut functions a circuit presents,
+    #   and an unbounded table is O(AIG).
     #
     # All four leave the CNF byte-identical except the overflow fix, which
     # only changes a formula that was malformed.
@@ -131,7 +136,7 @@ if(NOT ABC_FOUND_SYSTEM)
     # unsigned arithmetic, as Aig_Hash already did: its int products overflow
     # once a Gia passes about 270,600 objects, which UBSan stops on. Both
     # leave the CNF byte-identical.
-    set(ABC_GIT_TAG "c99aed3e65772a17397bcd5425acd2765a9492f3" CACHE STRING
+    set(ABC_GIT_TAG "42b044fe4b8f455cf74f4f06d6467ddf33bd39e4" CACHE STRING
         "ABC revision to build when one has to be built")
     mark_as_advanced(ABC_GIT_TAG)
 
@@ -205,7 +210,7 @@ if(NOT ABC_FOUND_SYSTEM)
     ExternalProject_Add(
         ABC-EP
         ${STP_EP_COMMON_CONFIG}
-        GIT_REPOSITORY https://github.com/stp/abc.git
+        GIT_REPOSITORY https://github.com/NightSpaceC/stp-abc.git
         GIT_TAG ${ABC_GIT_TAG}
         CONFIGURE_COMMAND
             ${CMAKE_COMMAND} -E env ABC_USE_NO_CUDD=1 ABC_USE_NO_PTHREADS=1

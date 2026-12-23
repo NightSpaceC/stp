@@ -1057,12 +1057,8 @@ endforeach()
 unset(_stp_size)
 
 # LIN/LIN64 select ABC's Linux code paths, and NT64 the 64-bit Windows
-# ones. (abc_global.h only detects the platform by itself when
-# ABC_USE_STDINT_H is set; without NT64 its fallback ladder sees MSVC's
-# WIN32 and picks a 32-bit ABC_PTRUINT_T, whose tagged AIG pointers
-# (Aig_Not/Aig_Regular) truncate 64-bit heap pointers -- the first query
-# to reach ABC's CNF generation then dies with an access violation.
-# 32-bit Windows is already correct via the WIN32 fallback.)
+# ones.
+#
 # These are collected rather than added one at a time, because ABC has to be
 # compiled with exactly the same set. They decide the width of ABC_PTRUINT_T,
 # and STP's own translation units include ABC's headers -- so if the two
