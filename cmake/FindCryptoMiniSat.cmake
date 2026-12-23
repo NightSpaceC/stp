@@ -191,8 +191,20 @@ if(NOT CryptoMiniSat_FOUND_SYSTEM)
     # and the commit above fixes which release this is.
     set(CryptoMiniSat_VERSION "5.17.0")
 
-    set(CryptoMiniSat_ARCHIVE
-        "${CMAKE_STATIC_LIBRARY_PREFIX}cryptominisat5${CMAKE_STATIC_LIBRARY_SUFFIX}")
+    # CryptoMiniSat renames its Windows output to cryptominisat5win (its
+    # src/CMakeLists.txt, alongside the same treatment of the oracle
+    # library) -- presumably to keep the shared import library and the
+    # static archive from colliding on a name where the import library is
+    # cryptominisat5.lib rather than libcryptominisat5.dll.a. Follow that
+    # convention here: BUILD_BYPRODUCTS, the imported target's location
+    # and the static-export entry all read this one variable.
+    if(WIN32)
+        set(CryptoMiniSat_ARCHIVE
+            "${CMAKE_STATIC_LIBRARY_PREFIX}cryptominisat5win${CMAKE_STATIC_LIBRARY_SUFFIX}")
+    else()
+        set(CryptoMiniSat_ARCHIVE
+            "${CMAKE_STATIC_LIBRARY_PREFIX}cryptominisat5${CMAKE_STATIC_LIBRARY_SUFFIX}")
+    endif()
 
     # STATIC_BINARY=OFF: that switch is for CryptoMiniSat's own command-line
     # solver, and wants a static gmp and zlib that STP does not need.
